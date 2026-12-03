@@ -544,14 +544,16 @@ pub fn set_config_value(key: &str, value: &str) -> Result<()> {
             }
             "openai_reasoning_effort" => {
                 cfg.openai_reasoning_effort = match value {
+                    "none" => ReasoningEffort::None,
                     "minimal" => ReasoningEffort::Minimal,
                     "low" => ReasoningEffort::Low,
                     "medium" => ReasoningEffort::Medium,
                     "high" => ReasoningEffort::High,
                     "xhigh" => ReasoningEffort::Xhigh,
+                    "max" => ReasoningEffort::Max,
                     _ => {
                         return Err(anyhow!(
-                            "invalid openai_reasoning_effort '{}', expected minimal|low|medium|high|xhigh",
+                            "invalid openai_reasoning_effort '{}', expected none|minimal|low|medium|high|xhigh|max",
                             value
                         ));
                     }

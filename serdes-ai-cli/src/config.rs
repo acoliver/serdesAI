@@ -123,10 +123,12 @@ pub enum CompactionStrategy {
 pub enum ReasoningEffort {
     #[default]
     Medium,
+    None,
     Minimal,
     Low,
     High,
     Xhigh,
+    Max,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -740,11 +742,13 @@ fn serialize_ini_config(cfg: &Config) -> serde_json::Result<String> {
         &mut out,
         "openai_reasoning_effort",
         match cfg.openai_reasoning_effort {
+            ReasoningEffort::None => "none",
             ReasoningEffort::Minimal => "minimal",
             ReasoningEffort::Low => "low",
             ReasoningEffort::Medium => "medium",
             ReasoningEffort::High => "high",
             ReasoningEffort::Xhigh => "xhigh",
+            ReasoningEffort::Max => "max",
         },
     );
     write_kv(
@@ -905,10 +909,12 @@ fn parse_f64(value: &str, default: f64) -> f64 {
 
 fn parse_reasoning_effort(value: &str) -> ReasoningEffort {
     match value {
+        "none" => ReasoningEffort::None,
         "minimal" => ReasoningEffort::Minimal,
         "low" => ReasoningEffort::Low,
         "high" => ReasoningEffort::High,
         "xhigh" => ReasoningEffort::Xhigh,
+        "max" => ReasoningEffort::Max,
         _ => ReasoningEffort::Medium,
     }
 }

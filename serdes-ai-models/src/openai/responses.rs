@@ -35,7 +35,7 @@ use std::time::Duration;
 /// OpenAI Responses API model settings.
 #[derive(Debug, Clone, Default)]
 pub struct OpenAIResponsesModelSettings {
-    /// Reasoning effort (e.g. "low", "high", "xhigh", "max", or any custom string)
+    /// Reasoning effort (e.g. "none", "low", "high", "xhigh", "max", or any custom string)
     pub reasoning_effort: Option<ReasoningEffort>,
 
     /// Reasoning summary: "concise", "detailed", "auto"
@@ -67,6 +67,8 @@ pub struct OpenAIResponsesModelSettings {
 /// [`ReasoningEffort::Custom`]. The value is sent to the API verbatim.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum ReasoningEffort {
+    /// No reasoning (models that support disabling it, e.g. gpt-5.1+)
+    None,
     /// Minimal reasoning - fastest responses (gpt-5 family)
     Minimal,
     /// Low reasoning
@@ -88,6 +90,7 @@ impl ReasoningEffort {
     /// The effort string sent to the API.
     fn as_str(&self) -> &str {
         match self {
+            Self::None => "none",
             Self::Minimal => "minimal",
             Self::Low => "low",
             Self::Medium => "medium",
@@ -103,6 +106,7 @@ impl ReasoningEffort {
     /// original string preserved.
     pub fn parse(s: &str) -> Self {
         match s.to_ascii_lowercase().as_str() {
+            "none" => Self::None,
             "minimal" => Self::Minimal,
             "low" => Self::Low,
             "medium" => Self::Medium,
@@ -1346,6 +1350,10 @@ mod tests {
             "\"high\""
         );
         assert_eq!(
+            serde_json::to_string(&ReasoningEffort::None).unwrap(),
+            "\"none\""
+        );
+        assert_eq!(
             serde_json::to_string(&ReasoningEffort::Minimal).unwrap(),
             "\"minimal\""
         );
@@ -1369,6 +1377,8 @@ mod tests {
     fn test_reasoning_effort_parse_maps_known_and_keeps_custom_verbatim() {
         assert_eq!(ReasoningEffort::parse("xhigh"), ReasoningEffort::XHigh);
         assert_eq!(ReasoningEffort::parse("MAX"), ReasoningEffort::Max);
+        assert_eq!(ReasoningEffort::parse("none"), ReasoningEffort::None);
+        assert_eq!(ReasoningEffort::None.to_string(), "none");
         assert_eq!(ReasoningEffort::from("Minimal"), ReasoningEffort::Minimal);
         assert_eq!(
             ReasoningEffort::from(String::from("xhigh")),
