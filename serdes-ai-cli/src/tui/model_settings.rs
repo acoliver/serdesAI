@@ -398,11 +398,13 @@ fn format_value<T: std::fmt::Display>(value: &Option<T>, default: &str) -> Strin
 
 fn parse_reasoning(input: &str) -> Option<ReasoningEffort> {
     match input.trim().to_ascii_lowercase().as_str() {
+        "none" => Some(ReasoningEffort::None),
         "minimal" => Some(ReasoningEffort::Minimal),
         "low" => Some(ReasoningEffort::Low),
         "medium" => Some(ReasoningEffort::Medium),
         "high" => Some(ReasoningEffort::High),
         "xhigh" => Some(ReasoningEffort::Xhigh),
+        "max" => Some(ReasoningEffort::Max),
         _ => None,
     }
 }
@@ -418,11 +420,13 @@ fn parse_verbosity(input: &str) -> Option<Verbosity> {
 
 fn format_reasoning(value: &ReasoningEffort) -> &'static str {
     match value {
+        ReasoningEffort::None => "none",
         ReasoningEffort::Minimal => "minimal",
         ReasoningEffort::Low => "low",
         ReasoningEffort::Medium => "medium",
         ReasoningEffort::High => "high",
         ReasoningEffort::Xhigh => "xhigh",
+        ReasoningEffort::Max => "max",
     }
 }
 

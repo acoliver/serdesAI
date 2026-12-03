@@ -42,7 +42,7 @@ pub fn init() {
     // /reasoning command
     register_command!(
         name = "reasoning",
-        description = "Set OpenAI reasoning effort (minimal|low|medium|high|xhigh)",
+        description = "Set OpenAI reasoning effort (none|minimal|low|medium|high|xhigh|max)",
         usage = "/reasoning <level>",
         aliases = [],
         category = CommandCategory::Config,
@@ -125,11 +125,13 @@ fn handle_show(_cmd: &str) -> CommandResult {
     };
 
     let reasoning = match config::get_openai_reasoning_effort() {
+        config::ReasoningEffort::None => "none",
         config::ReasoningEffort::Minimal => "minimal",
         config::ReasoningEffort::Low => "low",
         config::ReasoningEffort::Medium => "medium",
         config::ReasoningEffort::High => "high",
         config::ReasoningEffort::Xhigh => "xhigh",
+        config::ReasoningEffort::Max => "max",
     };
 
     let verbosity = match config::get_openai_verbosity() {
@@ -250,19 +252,21 @@ fn handle_set(cmd: &str) -> CommandResult {
 fn handle_reasoning(cmd: &str) -> CommandResult {
     let level = command_arg(cmd).to_lowercase();
     if level.is_empty() {
-        bus::emit_error("Usage: /reasoning <minimal|low|medium|high|xhigh>".to_string());
+        bus::emit_error("Usage: /reasoning <none|minimal|low|medium|high|xhigh|max>".to_string());
         return CommandResult::Handled;
     }
 
     let effort = match level.as_str() {
+        "none" => config::ReasoningEffort::None,
         "minimal" => config::ReasoningEffort::Minimal,
         "low" => config::ReasoningEffort::Low,
         "medium" => config::ReasoningEffort::Medium,
         "high" => config::ReasoningEffort::High,
         "xhigh" => config::ReasoningEffort::Xhigh,
+        "max" => config::ReasoningEffort::Max,
         _ => {
             bus::emit_error(format!(
-                "Invalid reasoning level '{}'. Use: minimal|low|medium|high|xhigh",
+                "Invalid reasoning level '{}'. Use: none|minimal|low|medium|high|xhigh|max",
                 level
             ));
             return CommandResult::Handled;

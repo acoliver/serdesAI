@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- `ReasoningEffort` gains a `None` variant (`"none"`), so every documented OpenAI
+  effort (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`) has a named
+  variant. The CLI `openai_reasoning_effort` setting also accepts `none` and `max`.
+
 ## [0.3.0] - 2026-09-26
 
 - serdes-ai-cli is not published to crates.io in this release (`publish = false`;
